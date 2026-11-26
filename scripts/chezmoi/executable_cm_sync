@@ -36,4 +36,4 @@ git pull --rebase
 git push
 
 bw sync
-chezmoi apply --interactive -v
+chezmoi apply --interactive
