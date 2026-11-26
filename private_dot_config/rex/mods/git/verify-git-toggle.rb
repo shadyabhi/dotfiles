@@ -2,6 +2,11 @@ require "json"
 require "open3"
 require "tmpdir"
 
+TOOL = ARGV.fetch(0, "revdiff")
+raise "Expected revdiff or lazygit" unless %w[revdiff lazygit].include?(TOOL)
+SHORTCUT = TOOL == "revdiff" ? "ctrl+cmd+d" : "ctrl+cmd+g"
+ACTION = TOOL == "revdiff" ? "rexdiff_show" : "lazygit_toggle"
+
 def rex(*args)
   stdout, stderr, status = Open3.capture3("rex", *args)
   raise "rex #{args.first}: #{stderr}" unless status.success?
@@ -13,13 +18,13 @@ def blocks(session)
 end
 
 def reviews(session, window)
-  blocks(session).select { |b| b["window_id"] == window && b["label"] == "revdiff" }
+  blocks(session).select { |b| b["window_id"] == window && b["label"] == TOOL }
 end
 
 def press(session, block)
   keymap = rex("do", "-e", 'return rex.call("client.keymap", {})', "--json")
-  binding = keymap.fetch("bindings").find { |b| b["keys"] == ["ctrl+cmd+d"] }
-  raise "Shortcut is not bound to revdiff" unless binding && binding["action"] == "rexdiff_show"
+  binding = keymap.fetch("bindings").find { |b| b["keys"] == [SHORTCUT] }
+  raise "Shortcut #{SHORTCUT} is not bound to #{TOOL}" unless binding && binding["action"] == ACTION
   rex("do", "-s", session, "-b", block, "--origin", "key", binding.fetch("action"), "--json")
 end
 
@@ -34,10 +39,10 @@ end
 
 rows = []
 session = nil
-report = "/tmp/rex-revdiff-toggle-verification.md"
+report = "/tmp/rex-#{TOOL}-toggle-verification.md"
 begin
-  Dir.mktmpdir("rex-revdiff-toggle-") do |directory|
-    created = rex("new", "revdiff-toggle-verification", "-c", directory, "--shell", "none", "--json", "--", "/bin/sh")
+  Dir.mktmpdir("rex-#{TOOL}-toggle-") do |directory|
+    created = rex("new", "#{TOOL}-toggle-verification", "-c", directory, "--shell", "none", "--json", "--", "/bin/sh")
     session = created.fetch("session_id")
     window = created.fetch("initial_windows").first.fetch("window_id")
     source = created.fetch("initial_windows").first.fetch("block_ids").first
@@ -52,9 +57,9 @@ begin
           warning = error.message
         end
         assert(warning && warning.include?("No Git working tree found"), "Expected a no-repository warning, got #{warning.inspect}")
-        File.write("/tmp/rex-revdiff-no-repo-warning.txt", warning)
+        File.write("/tmp/rex-#{TOOL}-no-repo-warning.txt", warning)
         after = rex("api", "call", "-s", session, "session.view", "{}")
-        File.write("/tmp/rex-revdiff-no-repo-layout.json", JSON.pretty_generate({ before: before, after: after }))
+        File.write("/tmp/rex-#{TOOL}-no-repo-layout.json", JSON.pretty_generate({ before: before, after: after }))
         assert(after == before, "No-repository shortcut changed the layout or focus")
       end
     end
@@ -62,7 +67,7 @@ begin
     assert(system("git", "init", "-q", directory), "Could not create fixture repository")
     File.write(File.join(directory, "toggle-fixture.txt"), "revdiff toggle verification\n")
 
-    check(rows, "First press opens one real revdiff pane and preserves source focus") do
+    check(rows, "First press opens the real tool pane and preserves source focus") do
       press(session, source)
       assert(reviews(session, window).length == 1, "Expected one review pane")
       focused = rex("session", "inspect", session, "--json").fetch("windows").find { |w| w["window_id"] == window }.fetch("focused_block_id")
@@ -71,11 +76,11 @@ begin
       deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 10
       loop do
         output, status = Open3.capture2("rex", "capture", "-s", session, "-b", review, "--trim")
-        if status.success? && output.include?("toggle-fixture.txt")
-          File.write("/tmp/rex-revdiff-toggle-screen.txt", output)
+        if status.success? && (TOOL == "revdiff" ? output.include?("toggle-fixture.txt") : output.include?("Files") && output.include?("Commits"))
+          File.write("/tmp/rex-#{TOOL}-toggle-screen.txt", output)
           break
         end
-        raise "Real revdiff did not render the fixture" if Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline
+        raise "Real #{TOOL} did not render the fixture" if Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline
         sleep 0.05
       end
     end
@@ -115,7 +120,20 @@ begin
       assert(reviews(session, window).empty?, "Reload lost open review state")
     end
 
-    check(rows, "Each tab toggles independently and preserves unrelated panes") do
+    check(rows, "Git tools toggle independently in the same tab") do
+  other_action = TOOL == "revdiff" ? "lazygit_toggle" : "rexdiff_show"
+  other_label = TOOL == "revdiff" ? "lazygit" : "revdiff"
+  rex("do", "-s", session, "-b", source, "--origin", "key", other_action, "--json")
+  other_pane = blocks(session).find { |b| b["window_id"] == window && b["label"] == other_label }.fetch("block_id")
+  press(session, source)
+  assert(reviews(session, window).length == 1, "Tool did not open alongside other Git tool")
+  press(session, source)
+  assert(reviews(session, window).empty?, "Tool did not close independently")
+  assert(blocks(session).any? { |b| b["block_id"] == other_pane }, "Other Git tool was closed")
+  rex("do", "-s", session, "-b", source, "--origin", "key", other_action, "--json")
+end
+
+check(rows, "Each tab toggles independently and preserves unrelated panes") do
       press(session, source)
       first_review = reviews(session, window).first.fetch("block_id")
       other = rex("window", "new", "-s", session, "Other", "-c", directory, "--shell", "none", "--json", "--", "/bin/sh")
@@ -170,7 +188,7 @@ rescue StandardError => error
   raise
 ensure
   rex("kill", session) if session
-  content = "# Revdiff toggle verification\n\nResolves Ctrl+Cmd+D from the live keymap and invokes its action with key origin, as the Rex client does. Uses the running Rex server, disposable folders and Git repositories, and the installed revdiff.\n\n| Scenario | Result |\n| --- | --- |\n#{rows.join("\n")}\n\nRendered review capture: `/tmp/rex-revdiff-toggle-screen.txt`. No-repository warning: `/tmp/rex-revdiff-no-repo-warning.txt`. The no-repository test compares session views to confirm unchanged layout and focus.\nRepeat with `ruby mods/git/verify-revdiff-toggle.rb`. Disposable sessions are removed automatically.\n"
+  content = "# #{TOOL} toggle verification\n\nResolves #{SHORTCUT} from the live keymap and invokes its action with key origin, as the Rex client does. Uses the running Rex server, disposable folders and Git repositories, and the installed #{TOOL}.\n\n| Scenario | Result |\n| --- | --- |\n#{rows.join("\n")}\n\nRendered review capture: `/tmp/rex-#{TOOL}-toggle-screen.txt`. No-repository warning: `/tmp/rex-#{TOOL}-no-repo-warning.txt`. The no-repository test compares session views to confirm unchanged layout and focus.\nRepeat with `ruby mods/git/verify-git-toggle.rb #{TOOL}`. Disposable sessions are removed automatically.\n"
   File.write(report, content)
   puts content
 end
