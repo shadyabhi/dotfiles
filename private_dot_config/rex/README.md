@@ -8,7 +8,7 @@ The configuration is organized by responsibility under `mods/`. The root
 | `mods/pane.lua` | Ctrl+A followed by c creates a new tab; h/j/k/l focuses left/down/up/right without wrapping; s splits horizontally with a new pane below; v splits vertically with a new pane on the right; b breaks the focused pane into its own window (tab) in the same session. | |
 | `mods/prompt/` | Shell word movement and the previous-argument picker. | [Prompt controls and setup](mods/prompt/README.md) |
 | `mods/process-directory.lua`, `mods/agent-cwd.rb` | Shared directory lookup: active Codex or Claude session directory when available, otherwise foreground process cwd. | |
-| `mods/git/` | `revdiff --untracked` action and Ctrl+Cmd+D shortcut, using the shared directory lookup. | |
+| `mods/git/` | `revdiff --untracked` action and Ctrl+Cmd+D toggle, using the shared directory lookup. | |
 
 For Codex and Claude, splits and the Git action read root session logs held
 open by that pane’s process. Codex uses the latest turn directory; Claude uses
@@ -20,6 +20,16 @@ Run `ruby mods/git/verify-codex-cwd.rb` to verify resolution with real open logs
 When a review finishes, its annotations are printed and copied to the macOS
 clipboard. Empty reviews and failed commands leave the clipboard unchanged.
 The helper also preserves revdiff's optional exit code 10 for annotations.
+
+Ctrl+Cmd+D opens a revdiff pane on the right without moving focus. Press it
+again from any pane in that tab to close its revdiff panes. Other tabs are
+independent. The toggle reads the live layout, so manual closes and config
+reloads need no separate state reset. The `revdiff` terminal label identifies
+review panes. Outside a Git working tree, Rex reports a warning and leaves
+the layout unchanged. Nested folders and linked worktrees are supported.
+Run `ruby mods/git/verify-revdiff-toggle.rb` to verify against
+the running server with the real viewer in disposable sessions. The report is
+`/tmp/rex-revdiff-toggle-verification.md`.
 
 After changing the configuration, use Rex's config check and reload commands.
 The pane module uses `require` so Rex includes it in the configuration hash
