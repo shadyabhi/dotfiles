@@ -1,5 +1,5 @@
 return function(directory, process_directory)
-  local register_toggle = dofile(directory .. "/terminal-toggle.lua")(process_directory)
-  dofile(directory .. "/rexdiff.lua")(directory, register_toggle)
-  dofile(directory .. "/lazygit.lua")(register_toggle)
+  local register_toggle = require("git.terminal-toggle")(process_directory)
+  require("git.rexdiff")(directory, register_toggle)
+  require("git.lazygit")(register_toggle)
 end

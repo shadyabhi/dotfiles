@@ -35,10 +35,15 @@ Run `ruby mods/git/verify-git-toggle.rb revdiff` and
 with the real tools in disposable sessions. The reports and rendered terminal
 captures are `/tmp/rex-{revdiff,lazygit}-toggle-verification.md` and
 `/tmp/rex-{revdiff,lazygit}-toggle-screen.txt`.
+These suites resolve the binding and invoke its server action. After changing
+shortcut modules, also select a disposable Git repository in the Rex app and
+press each actual shortcut twice to verify opening and closing. This checks
+that the app refreshed its cached keymap after reload.
 
 After changing the configuration, use Rex's config check and reload commands.
-The pane module uses `require` so Rex includes it in the configuration hash
-and clients refresh their shortcuts when it changes.
+The pane and Git modules use `require` so Rex includes them in the configuration
+hash and clients refresh their shortcuts when they change. Using `dofile` for
+shortcut modules can leave the app's cached keymap unchanged after a reload.
 See the Rex [configuration documentation](https://www.superlogical.com/rex/docs/customize/config).
 
 The s/v splits query the existing pane's foreground process at keypress time,
