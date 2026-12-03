@@ -65,7 +65,7 @@ return function(process_directory)
         direction = "horizontal",
         side = "after",
         ratio = 0.55,
-        focus = false,
+        focus = true,
         layout = { block = {
           flavor = "com.superlogical.terminal.shell",
           label = tool.label,

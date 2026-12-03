@@ -22,7 +22,7 @@ clipboard. Empty reviews and failed commands leave the clipboard unchanged.
 The helper also preserves revdiff's optional exit code 10 for annotations.
 
 Ctrl+Cmd+D opens revdiff; Ctrl+Cmd+G opens lazygit. Both open a pane on the
-right without moving focus. Press the same shortcut again from any pane in
+right and focus it for keyboard input. Press the same shortcut again from any pane in
 that tab to close that tool’s panes. Other tabs are
 independent. The toggle reads the live layout, so manual closes and config
 reloads need no separate state reset. The `revdiff` and `lazygit` terminal

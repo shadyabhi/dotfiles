@@ -67,12 +67,12 @@ begin
     assert(system("git", "init", "-q", directory), "Could not create fixture repository")
     File.write(File.join(directory, "toggle-fixture.txt"), "revdiff toggle verification\n")
 
-    check(rows, "First press opens the real tool pane and preserves source focus") do
+    check(rows, "First press opens the real tool pane and focuses it") do
       press(session, source)
       assert(reviews(session, window).length == 1, "Expected one review pane")
       focused = rex("session", "inspect", session, "--json").fetch("windows").find { |w| w["window_id"] == window }.fetch("focused_block_id")
-      assert(focused == source, "Opening review moved focus")
       review = reviews(session, window).first.fetch("block_id")
+      assert(focused == review, "Opening #{TOOL} did not focus its pane")
       deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 10
       loop do
         output, status = Open3.capture2("rex", "capture", "-s", session, "-b", review, "--trim")
