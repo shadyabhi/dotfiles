@@ -1,2 +1,5 @@
 [computer_use]
 default_app_access = "allow"
+
+[computer_use.macos.bundle_ids]
+"com.apple.Console" = "allow"
