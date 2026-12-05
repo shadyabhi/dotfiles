@@ -4,3 +4,8 @@ source ~/.zshrc.zim
 for file in ~/.zshrc.d/*; do
     source "$file"
 done
+
+# Machine-local work config, never managed by chezmoi. (N) skips a missing dir.
+for file in ~/.zshrc.d.work/*(N); do
+    source "$file"
+done

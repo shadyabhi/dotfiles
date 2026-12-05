@@ -49,6 +49,17 @@ For work across repositories, start a separate Codex session for each repository
   - Don't write comments to justify bad patterns or hacks, fix underlying reasons instead.
   - When reading comments, don't blindly accept claims, always use code to infer the real intent. Fix the root-cause, eliminate comments instead.
 
+- Commits:
+  - When making changes, do git commits (guidelines followed), for incremental changes for easy review.
+
+## Repo Cleanliness
+
+- Ensure that any artifacts created during testing/development aren't checked-in, unless directly related to working with codebase.
+- What can be inferred from codebase, shouldn't be put as artifact or markdown files.
+- There are only two exceptions to keeping docs/markdown in Repo committed:- 
+  - Dedicated docs maintained as part of repo.
+  - ADR docs, if a directory exists for that. (DO NOT CONFUSE that with random markdown files)
+
 # Responding
 
 - When responding in a session, any response, don't just provide the result. Provide how we arrived with the current hypothesis, communicate like a story, how we arrived at the answer. (API calls done, sources used, codepath links etc).
