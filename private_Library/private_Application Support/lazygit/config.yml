@@ -1,3 +1,9 @@
 git:
   diffRenderers:
     - command: delta --{{colorScheme}} --paging=never
+customCommands:
+  - key: 'R'
+    command: "revdiff | pbcopy"
+    context: 'files'
+    description: 'Review in revdiff and copy annotations'
+    subprocess: true
