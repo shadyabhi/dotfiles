@@ -4,7 +4,6 @@
 [AGENTS_git.md](./AGENTS_git.md): Read and follow before creating or amending a Git commit.
 [AGENTS_PR.md](./AGENTS_PR.md): Read and follow before creating or updating a GitHub PR.
 
-- Use OSC 8 hyperlinks when proving any links, Git hashes, local file references, anything that can be opened in Native apps.
 - When writing responses, never use Emdash "—"
 - When I ask you to give me a command, also copy it to clipboard via pbcopy.
 - When making technical decisions, do not give much weight to development cost and timelines.
