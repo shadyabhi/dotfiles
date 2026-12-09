@@ -23,6 +23,7 @@
 
 return {
     apps = {
+        { "a", "Aimee" },
         { "j", "Emdash Beta" },
         { "b", "Google Chrome" },
         { "c", "Google Calendar" },

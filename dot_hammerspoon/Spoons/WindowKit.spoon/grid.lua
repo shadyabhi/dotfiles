@@ -116,10 +116,6 @@ function M.bind(parent)
     chooser:choices(choices)
     hk:bind("hca", "g", function() chooser:show() end)
 
-    hk:bind("h", "a", function()
-        drawGrid(hs.grid.getGrid(), hs.window.filter.defaultCurrentSpace:getWindows())
-    end)
-
     hk:bind("hs", "g", function()
         local windows = hs.window.filter.defaultCurrentSpace:getWindows()
         local nGrid = math.ceil(math.sqrt(#windows))
