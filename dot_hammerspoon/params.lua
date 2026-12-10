@@ -41,10 +41,6 @@ return {
         chooserPrefix = "hs",
     },
 
-    agentSessions = {
-        hotkey = { { "cmd", "alt", "ctrl" }, "'" },
-    },
-
     pomodoro = {
         hotkey = { { "cmd", "alt", "ctrl" }, "p" },
     },
