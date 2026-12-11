@@ -78,6 +78,7 @@ return {
 
     audioDevice = {
         preferredOutput = {
+		    "Ferrum WANDLA",
 		    "LS50 Wireless Speaker",
             "Bose QC Ultra 2 Earbuds",
             "Abhijeet's EX",
